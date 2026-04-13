@@ -15,11 +15,32 @@ from src.data.loaders.cwru import build_phase1_dataset
 from src.models.cnn1d import CNN1D
 
 
-run_name = "cnn1d_cwru_phase1_v2_nonoverlap_valsplit"
+run_name = "cnn1d_cwru_faultonly_v1_nonoverlap_valsplit"
+
+
+def filter_fault_only_and_remap(
+    x: np.ndarray,
+    y: np.ndarray,
+    groups: np.ndarray,
+):
+    # Original loader labels:
+    # 0 = normal, 1 = inner_race, 2 = ball, 3 = outer_race
+    keep_mask = np.isin(y, [1, 2, 3])
+
+    x = x[keep_mask]
+    y = y[keep_mask]
+    groups = groups[keep_mask]
+
+    # Remap to 3-class labels:
+    # inner_race -> 0, ball -> 1, outer_race -> 2
+    remap = {1: 0, 2: 1, 3: 2}
+    y = np.array([remap[int(label)] for label in y], dtype=np.int64)
+
+    return x, y, groups
 
 
 def make_split(x: np.ndarray, y: np.ndarray, groups: np.ndarray):
-    train_files = {"97", "105", "118", "130"}
+    train_files = {"105", "118", "130"}
     val_files = {"169", "185", "197"}
     test_files = {"209", "222", "234"}
 
@@ -53,6 +74,8 @@ def main() -> None:
         normalize=True,
     )
 
+    x, y, groups = filter_fault_only_and_remap(x, y, groups)
+
     x_train, y_train, x_val, y_val, x_test, y_test = make_split(x, y, groups)
 
     print("Train shape:", x_train.shape, y_train.shape)
@@ -62,7 +85,7 @@ def main() -> None:
     print("Val label counts:", Counter(y_val.tolist()))
     print("Test label counts:", Counter(y_test.tolist()))
 
-    x_train = np.expand_dims(x_train, axis=1).astype(np.float32)  # (N, 1, 1024)
+    x_train = np.expand_dims(x_train, axis=1).astype(np.float32)
     x_val = np.expand_dims(x_val, axis=1).astype(np.float32)
     x_test = np.expand_dims(x_test, axis=1).astype(np.float32)
 
@@ -86,7 +109,7 @@ def main() -> None:
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device:", device)
 
-    model = CNN1D(num_classes=4).to(device)
+    model = CNN1D(num_classes=3).to(device)
     criterion = nn.CrossEntropyLoss()
     optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
 
@@ -193,13 +216,19 @@ def main() -> None:
 
     metrics = {
         "run_name": run_name,
-        "dataset": "CWRU phase1 expanded",
+        "dataset": "CWRU fault-only",
         "model": "1D-CNN",
+        "classes": ["inner_race", "ball", "outer_race"],
+        "label_mapping": {
+            "inner_race": 0,
+            "ball": 1,
+            "outer_race": 2,
+        },
         "window_size": 1024,
         "stride": 1024,
         "normalize": True,
         "split": {
-            "train_files": ["97", "105", "118", "130"],
+            "train_files": ["105", "118", "130"],
             "val_files": ["169", "185", "197"],
             "test_files": ["209", "222", "234"],
         },
