@@ -1,0 +1,77 @@
+{
+  "run_name": "gru_cwru_faultonly_v1_nonoverlap_valsplit",
+  "dataset": "CWRU fault-only",
+  "model": "GRU",
+  "classes": [
+    "inner_race",
+    "ball",
+    "outer_race"
+  ],
+  "label_mapping": {
+    "inner_race": 0,
+    "ball": 1,
+    "outer_race": 2
+  },
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "105",
+      "118",
+      "130"
+    ],
+    "val_files": [
+      "169",
+      "185",
+      "197"
+    ],
+    "test_files": [
+      "209",
+      "222",
+      "234"
+    ]
+  },
+  "model_config": {
+    "input_size": 1,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.3
+  },
+  "train_shape": [
+    356,
+    1,
+    1024
+  ],
+  "val_shape": [
+    354,
+    1,
+    1024
+  ],
+  "test_shape": [
+    357,
+    1,
+    1024
+  ],
+  "test_accuracy": 0.3333333333333333,
+  "test_macro_f1": 0.16666666666666666,
+  "training_time_sec": 0.8047962188720703,
+  "best_val_loss": 1.098860459139118,
+  "confusion_matrix": [
+    [
+      0,
+      119,
+      0
+    ],
+    [
+      0,
+      119,
+      0
+    ],
+    [
+      0,
+      119,
+      0
+    ]
+  ]
+}
