@@ -5,7 +5,7 @@ import torch.nn as nn
 class CNNGRUClassifier(nn.Module):
     def __init__(
         self,
-        num_classes: int = 4,
+        num_classes: int = 3,
         conv_channels: int = 32,
         gru_hidden_size: int = 64,
         gru_num_layers: int = 1,
@@ -41,12 +41,9 @@ class CNNGRUClassifier(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: (batch, 1, 1024)
-        x = self.cnn(x)       # (batch, conv_channels, 256)
-        x = x.transpose(1, 2) # (batch, 256, conv_channels)
-
+        x = self.cnn(x)
+        x = x.transpose(1, 2)
         _, h_n = self.gru(x)
         last_hidden = h_n[-1]
-
         logits = self.classifier(last_hidden)
         return logits

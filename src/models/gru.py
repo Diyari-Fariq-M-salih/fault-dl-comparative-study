@@ -29,11 +29,8 @@ class GRUClassifier(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # input from pipeline: (batch, 1, 1024)
-        x = x.transpose(1, 2)  # -> (batch, 1024, 1)
-
+        x = x.transpose(1, 2)
         _, h_n = self.gru(x)
         last_hidden = h_n[-1]
-
         logits = self.classifier(last_hidden)
         return logits

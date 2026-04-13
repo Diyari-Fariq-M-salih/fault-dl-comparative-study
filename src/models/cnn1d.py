@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 class CNN1D(nn.Module):
-    def __init__(self, num_classes: int = 4) -> None:
+    def __init__(self, num_classes: int = 3) -> None:
         super().__init__()
 
         self.features = nn.Sequential(
