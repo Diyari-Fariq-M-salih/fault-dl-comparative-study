@@ -1,0 +1,95 @@
+{
+  "run_name": "ae_classifier_cwru_e1_standard_4class_loadsplit_seed456",
+  "dataset": "CWRU-E1 standard 4-class",
+  "model": "AE+Classifier",
+  "seed": 456,
+  "classes": [
+    "normal",
+    "inner_race",
+    "ball",
+    "outer_race"
+  ],
+  "label_mapping": {
+    "normal": 0,
+    "inner_race": 1,
+    "ball": 2,
+    "outer_race": 3
+  },
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "97",
+      "98",
+      "105",
+      "106",
+      "118",
+      "119",
+      "130",
+      "131"
+    ],
+    "val_files": [
+      "99",
+      "107",
+      "120",
+      "132"
+    ],
+    "test_files": [
+      "100",
+      "108",
+      "121",
+      "133"
+    ]
+  },
+  "model_config": {
+    "input_dim": 1024,
+    "latent_dim": 64,
+    "recon_weight": 0.2
+  },
+  "train_shape": [
+    950,
+    1,
+    1024
+  ],
+  "val_shape": [
+    828,
+    1,
+    1024
+  ],
+  "test_shape": [
+    831,
+    1,
+    1024
+  ],
+  "test_accuracy": 0.7364620938628159,
+  "test_macro_f1": 0.543080876160975,
+  "training_time_sec": 0.5867919921875,
+  "best_val_loss": 0.6751442191681424,
+  "confusion_matrix": [
+    [
+      474,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      54,
+      30,
+      36
+    ],
+    [
+      0,
+      22,
+      47,
+      49
+    ],
+    [
+      1,
+      21,
+      60,
+      37
+    ]
+  ]
+}
