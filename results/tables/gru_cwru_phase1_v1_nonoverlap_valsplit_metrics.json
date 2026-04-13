@@ -1,0 +1,77 @@
+{
+  "run_name": "gru_cwru_phase1_v1_nonoverlap_valsplit",
+  "dataset": "CWRU phase1 expanded",
+  "model": "GRU",
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "97",
+      "105",
+      "118",
+      "130"
+    ],
+    "val_files": [
+      "169",
+      "185",
+      "197"
+    ],
+    "test_files": [
+      "209",
+      "222",
+      "234"
+    ]
+  },
+  "model_config": {
+    "input_size": 1,
+    "hidden_size": 64,
+    "num_layers": 2,
+    "dropout": 0.3
+  },
+  "train_shape": [
+    594,
+    1,
+    1024
+  ],
+  "val_shape": [
+    354,
+    1,
+    1024
+  ],
+  "test_shape": [
+    357,
+    1,
+    1024
+  ],
+  "test_accuracy": 0.0,
+  "test_macro_f1": 0.0,
+  "training_time_sec": 0.8462903499603271,
+  "best_val_loss": 1.451885515687156,
+  "confusion_matrix": [
+    [
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      119,
+      0,
+      0,
+      0
+    ],
+    [
+      119,
+      0,
+      0,
+      0
+    ],
+    [
+      119,
+      0,
+      0,
+      0
+    ]
+  ]
+}
