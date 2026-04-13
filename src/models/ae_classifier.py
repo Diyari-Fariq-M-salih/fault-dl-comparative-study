@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 class AEClassifier(nn.Module):
-    def __init__(self, input_dim: int = 1024, latent_dim: int = 64, num_classes: int = 3) -> None:
+    def __init__(self, input_dim: int = 1024, latent_dim: int = 64, num_classes: int = 4) -> None:
         super().__init__()
 
         self.encoder = nn.Sequential(
@@ -32,7 +32,7 @@ class AEClassifier(nn.Module):
         )
 
     def forward(self, x: torch.Tensor):
-        # x shape: (batch, 1, 1024)
+        # x: (batch, 1, 1024)
         x_flat = x.squeeze(1)  # -> (batch, 1024)
 
         z = self.encoder(x_flat)

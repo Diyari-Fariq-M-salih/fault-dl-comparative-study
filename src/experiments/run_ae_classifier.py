@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -11,34 +12,24 @@ import torch.nn as nn
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix, f1_score
 from torch.utils.data import DataLoader, TensorDataset
 
-from src.data.loaders.cwru import build_phase1_dataset
+from src.data.loaders.cwru import build_cwru_dataset
 from src.models.ae_classifier import AEClassifier
 
 
-run_name = "ae_classifier_cwru_faultonly_v1_nonoverlap_valsplit"
+run_name = "ae_classifier_cwru_e1_standard_4class_loadsplit_seed123"
 
 
-def filter_fault_only_and_remap(
-    x: np.ndarray,
-    y: np.ndarray,
-    groups: np.ndarray,
-):
-    keep_mask = np.isin(y, [1, 2, 3])
-
-    x = x[keep_mask]
-    y = y[keep_mask]
-    groups = groups[keep_mask]
-
-    remap = {1: 0, 2: 1, 3: 2}
-    y = np.array([remap[int(label)] for label in y], dtype=np.int64)
-
-    return x, y, groups
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
 
 def make_split(x: np.ndarray, y: np.ndarray, groups: np.ndarray):
-    train_files = {"105", "118", "130"}
-    val_files = {"169", "185", "197"}
-    test_files = {"209", "222", "234"}
+    train_files = {"97", "98", "105", "106", "118", "119", "130", "131"}
+    val_files = {"99", "107", "120", "132"}
+    test_files = {"100", "108", "121", "133"}
 
     train_mask = np.isin(groups, list(train_files))
     val_mask = np.isin(groups, list(val_files))
@@ -56,22 +47,46 @@ def make_split(x: np.ndarray, y: np.ndarray, groups: np.ndarray):
     return x_train, y_train, x_val, y_val, x_test, y_test
 
 
+def balance_training_set(
+    x_train: np.ndarray,
+    y_train: np.ndarray,
+    max_per_class: int = 238,
+    seed: int = 42,
+):
+    rng = np.random.default_rng(seed)
+
+    selected_indices = []
+    for cls in sorted(np.unique(y_train)):
+        cls_idx = np.where(y_train == cls)[0]
+        if len(cls_idx) > max_per_class:
+            cls_idx = rng.choice(cls_idx, size=max_per_class, replace=False)
+        selected_indices.extend(cls_idx.tolist())
+
+    selected_indices = np.array(sorted(selected_indices))
+    return x_train[selected_indices], y_train[selected_indices]
+
+
 def main() -> None:
+    seed = 123
+    set_seed(seed)
+
     results_dir = Path("results")
     results_dir.mkdir(exist_ok=True)
     (results_dir / "logs").mkdir(exist_ok=True)
     (results_dir / "checkpoints").mkdir(exist_ok=True)
     (results_dir / "tables").mkdir(exist_ok=True)
 
-    x, y, groups, meta = build_phase1_dataset(
-        root_dir="data/raw/cwru_phase1_expanded",
+    x, y, groups, meta = build_cwru_dataset(
+        experiment="e1",
+        normal_dir="data/raw/cwru/normal",
+        fault_dir="data/raw/cwru/12k_de_fault",
         window_size=1024,
         stride=1024,
         normalize=True,
     )
 
-    x, y, groups = filter_fault_only_and_remap(x, y, groups)
     x_train, y_train, x_val, y_val, x_test, y_test = make_split(x, y, groups)
+    x_train, y_train = balance_training_set(x_train, y_train, max_per_class=238, seed=42)
 
     print("Train shape:", x_train.shape, y_train.shape)
     print("Val shape:", x_val.shape, y_val.shape)
@@ -103,8 +118,9 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device:", device)
+    print("Seed:", seed)
 
-    model = AEClassifier(input_dim=1024, latent_dim=64, num_classes=3).to(device)
+    model = AEClassifier(input_dim=1024, latent_dim=64, num_classes=4).to(device)
 
     cls_criterion = nn.CrossEntropyLoss()
     recon_criterion = nn.MSELoss()
@@ -224,21 +240,23 @@ def main() -> None:
 
     metrics = {
         "run_name": run_name,
-        "dataset": "CWRU fault-only",
+        "dataset": "CWRU-E1 standard 4-class",
         "model": "AE+Classifier",
-        "classes": ["inner_race", "ball", "outer_race"],
+        "seed": seed,
+        "classes": ["normal", "inner_race", "ball", "outer_race"],
         "label_mapping": {
-            "inner_race": 0,
-            "ball": 1,
-            "outer_race": 2,
+            "normal": 0,
+            "inner_race": 1,
+            "ball": 2,
+            "outer_race": 3,
         },
         "window_size": 1024,
         "stride": 1024,
         "normalize": True,
         "split": {
-            "train_files": ["105", "118", "130"],
-            "val_files": ["169", "185", "197"],
-            "test_files": ["209", "222", "234"],
+            "train_files": ["97", "98", "105", "106", "118", "119", "130", "131"],
+            "val_files": ["99", "107", "120", "132"],
+            "test_files": ["100", "108", "121", "133"],
         },
         "model_config": {
             "input_dim": 1024,
