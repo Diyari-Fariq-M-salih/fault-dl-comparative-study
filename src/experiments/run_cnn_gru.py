@@ -16,7 +16,7 @@ from src.data.loaders.cwru import build_cwru_dataset
 from src.models.cnn_gru import CNNGRUClassifier
 
 
-run_name = "cnn_gru_cwru_e1_standard_4class_loadsplit_seed123"
+run_name = "cnn_gru_cwru_e1_standard_4class_loadsplit_seed456"
 
 
 def set_seed(seed: int) -> None:
@@ -67,7 +67,7 @@ def balance_training_set(
 
 
 def main() -> None:
-    seed = 123
+    seed = 456
     set_seed(seed)
 
     results_dir = Path("results")
