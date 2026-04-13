@@ -1,0 +1,77 @@
+{
+  "run_name": "ae_classifier_cwru_e2_severity_generalization_seed123",
+  "dataset": "CWRU-E2 severity generalization",
+  "model": "AE+Classifier",
+  "seed": 123,
+  "classes": [
+    "inner_race",
+    "ball",
+    "outer_race"
+  ],
+  "label_mapping": {
+    "inner_race": 0,
+    "ball": 1,
+    "outer_race": 2
+  },
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "105",
+      "118",
+      "130"
+    ],
+    "val_files": [
+      "169",
+      "185",
+      "197"
+    ],
+    "test_files": [
+      "209",
+      "222",
+      "234"
+    ]
+  },
+  "model_config": {
+    "input_dim": 1024,
+    "latent_dim": 64,
+    "recon_weight": 0.2
+  },
+  "train_shape": [
+    356,
+    1,
+    1024
+  ],
+  "val_shape": [
+    354,
+    1,
+    1024
+  ],
+  "test_shape": [
+    357,
+    1,
+    1024
+  ],
+  "test_accuracy": 0.3865546218487395,
+  "test_macro_f1": 0.3441914382808684,
+  "training_time_sec": 0.3710312843322754,
+  "best_val_loss": 1.2854827399981223,
+  "confusion_matrix": [
+    [
+      86,
+      6,
+      27
+    ],
+    [
+      72,
+      14,
+      33
+    ],
+    [
+      70,
+      11,
+      38
+    ]
+  ]
+}
