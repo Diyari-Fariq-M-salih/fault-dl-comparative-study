@@ -1,0 +1,72 @@
+{
+  "run_name": "cnn1d_cwru_e2_severity_generalization_seed123",
+  "dataset": "CWRU-E2 severity generalization",
+  "model": "1D-CNN",
+  "seed": 123,
+  "classes": [
+    "inner_race",
+    "ball",
+    "outer_race"
+  ],
+  "label_mapping": {
+    "inner_race": 0,
+    "ball": 1,
+    "outer_race": 2
+  },
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "105",
+      "118",
+      "130"
+    ],
+    "val_files": [
+      "169",
+      "185",
+      "197"
+    ],
+    "test_files": [
+      "209",
+      "222",
+      "234"
+    ]
+  },
+  "train_shape": [
+    356,
+    1,
+    1024
+  ],
+  "val_shape": [
+    354,
+    1,
+    1024
+  ],
+  "test_shape": [
+    357,
+    1,
+    1024
+  ],
+  "test_accuracy": 0.7226890756302521,
+  "test_macro_f1": 0.6644627021387585,
+  "training_time_sec": 0.43399667739868164,
+  "best_val_loss": 1.1716802093268788,
+  "confusion_matrix": [
+    [
+      23,
+      85,
+      11
+    ],
+    [
+      0,
+      116,
+      3
+    ],
+    [
+      0,
+      0,
+      119
+    ]
+  ]
+}
