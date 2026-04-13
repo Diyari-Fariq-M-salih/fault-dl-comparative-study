@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import time
+import random
 from collections import Counter
 from pathlib import Path
 
@@ -15,7 +16,14 @@ from src.data.loaders.cwru import build_cwru_dataset
 from src.models.cnn1d import CNN1D
 
 
-run_name = "cnn1d_cwru_e1_standard_4class_loadsplit_v1"
+run_name = "cnn1d_cwru_e1_standard_4class_loadsplit_seed123"
+
+
+def set_seed(seed: int) -> None:
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
 
 def make_split(x: np.ndarray, y: np.ndarray, groups: np.ndarray):
@@ -59,6 +67,9 @@ def balance_training_set(
 
 
 def main() -> None:
+    seed = 123
+    set_seed(seed)
+
     results_dir = Path("results")
     results_dir.mkdir(exist_ok=True)
     (results_dir / "logs").mkdir(exist_ok=True)
@@ -107,6 +118,7 @@ def main() -> None:
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print("Device:", device)
+    print("Seed:", seed)
 
     model = CNN1D(num_classes=4).to(device)
     criterion = nn.CrossEntropyLoss()
@@ -217,6 +229,7 @@ def main() -> None:
         "run_name": run_name,
         "dataset": "CWRU-E1 standard 4-class",
         "model": "1D-CNN",
+        "seed": seed,
         "classes": ["normal", "inner_race", "ball", "outer_race"],
         "label_mapping": {
             "normal": 0,

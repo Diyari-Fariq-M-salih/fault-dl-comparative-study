@@ -1,0 +1,90 @@
+{
+  "run_name": "cnn1d_cwru_e1_standard_4class_loadsplit_seed123",
+  "dataset": "CWRU-E1 standard 4-class",
+  "model": "1D-CNN",
+  "seed": 123,
+  "classes": [
+    "normal",
+    "inner_race",
+    "ball",
+    "outer_race"
+  ],
+  "label_mapping": {
+    "normal": 0,
+    "inner_race": 1,
+    "ball": 2,
+    "outer_race": 3
+  },
+  "window_size": 1024,
+  "stride": 1024,
+  "normalize": true,
+  "split": {
+    "train_files": [
+      "97",
+      "98",
+      "105",
+      "106",
+      "118",
+      "119",
+      "130",
+      "131"
+    ],
+    "val_files": [
+      "99",
+      "107",
+      "120",
+      "132"
+    ],
+    "test_files": [
+      "100",
+      "108",
+      "121",
+      "133"
+    ]
+  },
+  "train_shape": [
+    950,
+    1,
+    1024
+  ],
+  "val_shape": [
+    828,
+    1,
+    1024
+  ],
+  "test_shape": [
+    831,
+    1,
+    1024
+  ],
+  "test_accuracy": 1.0,
+  "test_macro_f1": 1.0,
+  "training_time_sec": 1.6575195789337158,
+  "best_val_loss": 3.6871306234929036e-07,
+  "confusion_matrix": [
+    [
+      474,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      120,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      118,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      119
+    ]
+  ]
+}
