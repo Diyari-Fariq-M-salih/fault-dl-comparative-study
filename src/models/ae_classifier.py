@@ -2,48 +2,38 @@ import torch
 import torch.nn as nn
 
 
-class CNNGRUClassifier(nn.Module):
-    def __init__(
-        self,
-        num_classes: int = 3,
-        conv_channels: int = 32,
-        gru_hidden_size: int = 64,
-        gru_num_layers: int = 1,
-        dropout: float = 0.3,
-    ) -> None:
+class AEClassifier(nn.Module):
+    def __init__(self, input_dim: int = 1024, latent_dim: int = 64, num_classes: int = 3) -> None:
         super().__init__()
 
-        self.cnn = nn.Sequential(
-            nn.Conv1d(1, 16, kernel_size=7, stride=1, padding=3),
-            nn.BatchNorm1d(16),
+        self.encoder = nn.Sequential(
+            nn.Linear(input_dim, 512),
             nn.ReLU(),
-            nn.MaxPool1d(kernel_size=2),
-
-            nn.Conv1d(16, conv_channels, kernel_size=5, stride=1, padding=2),
-            nn.BatchNorm1d(conv_channels),
+            nn.Dropout(0.2),
+            nn.Linear(512, 128),
             nn.ReLU(),
-            nn.MaxPool1d(kernel_size=2),
+            nn.Linear(128, latent_dim),
+            nn.ReLU(),
         )
 
-        self.gru = nn.GRU(
-            input_size=conv_channels,
-            hidden_size=gru_hidden_size,
-            num_layers=gru_num_layers,
-            batch_first=True,
-            dropout=dropout if gru_num_layers > 1 else 0.0,
+        self.decoder = nn.Sequential(
+            nn.Linear(latent_dim, 128),
+            nn.ReLU(),
+            nn.Linear(128, 512),
+            nn.ReLU(),
+            nn.Linear(512, input_dim),
         )
 
         self.classifier = nn.Sequential(
-            nn.Linear(gru_hidden_size, 128),
+            nn.Linear(latent_dim, 64),
             nn.ReLU(),
             nn.Dropout(0.5),
-            nn.Linear(128, num_classes),
+            nn.Linear(64, num_classes),
         )
 
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        x = self.cnn(x)
-        x = x.transpose(1, 2)
-        _, h_n = self.gru(x)
-        last_hidden = h_n[-1]
-        logits = self.classifier(last_hidden)
-        return logits
+    def forward(self, x: torch.Tensor):
+        x_flat = x.squeeze(1)
+        z = self.encoder(x_flat)
+        recon = self.decoder(z)
+        logits = self.classifier(z)
+        return recon, logits
