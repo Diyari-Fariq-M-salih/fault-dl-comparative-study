@@ -25,9 +25,9 @@ class CNN1D(nn.Module):
 
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(64 * 128, 128),   # 1024 -> /2 -> /2 -> /2 = 128
+            nn.Linear(64 * 128, 128),  # 1024 -> 512 -> 256 -> 128
             nn.ReLU(),
-            nn.Dropout(0.3),
+            nn.Dropout(0.5),
             nn.Linear(128, num_classes),
         )
 
