@@ -3,7 +3,7 @@ import torch.nn as nn
 
 
 class CNN1D(nn.Module):
-    def __init__(self, num_classes: int = 4) -> None:
+    def __init__(self, num_classes: int = 3) -> None:
         super().__init__()
 
         self.features = nn.Sequential(
@@ -25,7 +25,7 @@ class CNN1D(nn.Module):
 
         self.classifier = nn.Sequential(
             nn.Flatten(),
-            nn.Linear(64 * 128, 128),  # 1024 -> 512 -> 256 -> 128
+            nn.Linear(64 * 128, 128),
             nn.ReLU(),
             nn.Dropout(0.5),
             nn.Linear(128, num_classes),

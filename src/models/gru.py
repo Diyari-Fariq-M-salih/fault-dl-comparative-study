@@ -8,7 +8,7 @@ class GRUClassifier(nn.Module):
         input_size: int = 1,
         hidden_size: int = 64,
         num_layers: int = 2,
-        num_classes: int = 4,
+        num_classes: int = 3,
         dropout: float = 0.3,
     ) -> None:
         super().__init__()
@@ -29,12 +29,11 @@ class GRUClassifier(nn.Module):
         )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        # x: (batch, 1, 1024) from current pipeline
-        # GRU expects: (batch, seq_len, features)
+        # input from pipeline: (batch, 1, 1024)
         x = x.transpose(1, 2)  # -> (batch, 1024, 1)
 
-        output, h_n = self.gru(x)
-        last_hidden = h_n[-1]  # (batch, hidden_size)
+        _, h_n = self.gru(x)
+        last_hidden = h_n[-1]
 
         logits = self.classifier(last_hidden)
         return logits
