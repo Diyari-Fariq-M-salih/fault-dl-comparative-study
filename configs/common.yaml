@@ -1,0 +1,14 @@
+seed: 42
+window_size: 1024
+window_stride: 512
+normalization: zscore
+batch_size: 64
+epochs: 20
+learning_rate: 0.001
+num_workers: 2
+device: cuda
+metrics:
+  - accuracy
+  - f1_macro
+  - confusion_matrix
+  - train_time

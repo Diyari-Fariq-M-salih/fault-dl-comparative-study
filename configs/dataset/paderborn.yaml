@@ -1,0 +1,6 @@
+name: paderborn
+root_dir: data/raw/paderborn
+signal_key: vibration
+sampling_rate: null
+num_classes: null
+notes: "Fill after confirming selected channels and operating conditions."

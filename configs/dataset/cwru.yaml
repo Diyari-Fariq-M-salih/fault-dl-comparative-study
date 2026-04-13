@@ -1,0 +1,6 @@
+name: cwru
+root_dir: data/raw/cwru
+signal_key: vibration
+sampling_rate: null
+num_classes: null
+notes: "Fill after confirming selected subset and label mapping."
