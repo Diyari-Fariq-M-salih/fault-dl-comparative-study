@@ -1,28 +1,42 @@
-from __future__ import annotations
-
 import torch
-from torch import nn
+import torch.nn as nn
 
 
 class AEClassifier(nn.Module):
-    def __init__(self, input_length: int, num_classes: int, latent_dim: int = 64):
+    def __init__(self, input_dim: int = 1024, latent_dim: int = 64, num_classes: int = 3) -> None:
         super().__init__()
+
         self.encoder = nn.Sequential(
-            nn.Flatten(),
-            nn.Linear(input_length, 256),
+            nn.Linear(input_dim, 512),
             nn.ReLU(),
-            nn.Linear(256, latent_dim),
+            nn.Dropout(0.2),
+            nn.Linear(512, 128),
+            nn.ReLU(),
+            nn.Linear(128, latent_dim),
             nn.ReLU(),
         )
+
         self.decoder = nn.Sequential(
-            nn.Linear(latent_dim, 256),
+            nn.Linear(latent_dim, 128),
             nn.ReLU(),
-            nn.Linear(256, input_length),
+            nn.Linear(128, 512),
+            nn.ReLU(),
+            nn.Linear(512, input_dim),
         )
-        self.classifier = nn.Linear(latent_dim, num_classes)
+
+        self.classifier = nn.Sequential(
+            nn.Linear(latent_dim, 64),
+            nn.ReLU(),
+            nn.Dropout(0.5),
+            nn.Linear(64, num_classes),
+        )
 
     def forward(self, x: torch.Tensor):
-        z = self.encoder(x)
+        # x shape: (batch, 1, 1024)
+        x_flat = x.squeeze(1)  # -> (batch, 1024)
+
+        z = self.encoder(x_flat)
         recon = self.decoder(z)
         logits = self.classifier(z)
+
         return recon, logits
